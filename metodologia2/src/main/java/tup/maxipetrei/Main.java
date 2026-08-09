@@ -2,8 +2,11 @@ package tup.maxipetrei;
 
 public class Main {
     public static void main(String[] args) {
-        var turnoManager = new TurnoManager();
-        turnoManager.procesar("aaa", 51, "OSDE", true);
-        turnoManager.mostrar();
+        var agenda = new TurnoManager();
+
+        var solicitud = new SolicitudTurno("Maximiliano Petrei", 26, "SWISS", true);
+
+        agenda.registrar(solicitud);
+        agenda.imprimirAgenda();
     }
 }

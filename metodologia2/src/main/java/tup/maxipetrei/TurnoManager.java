@@ -2,47 +2,39 @@ package tup.maxipetrei;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class TurnoManager {
-    private List<String> turnos = new ArrayList<>();
 
-    public void procesar(
-            String nombrePaciente,
-            int edad,
-            String obraSocial,
-            boolean urgente
-    ) {
+    private static final String MENSAJE_TURNO_REGISTRADO = "Turno agregado";
 
-        if (nombrePaciente != null && !nombrePaciente.equals("")) {
+    private final List<Turno> turnos = new ArrayList<>();
 
-            if (edad > 0) {
+    public void registrar(SolicitudTurno solicitud) {
+        Objects.requireNonNull(solicitud, "La solicitud de turno no puede ser nula");
 
-                if (obraSocial.equals("OSDE")) {
-                    System.out.println("Paciente premium");
-                } else if (obraSocial.equals("SWISS")) {
-                    System.out.println("Paciente premium");
-                } else if (obraSocial.equals("PUBLICA")) {
-                    System.out.println("Paciente publico");
-                }
+        if (!solicitud.esValida()) {
+            return;
+        }
 
-                String turno = nombrePaciente + "-"
-                        + edad + "-"
-                        + obraSocial;
+        informarCobertura(solicitud.codigoObraSocial());
+        turnos.add(Turno.desdeSolicitudTurno(solicitud));
+        System.out.println(MENSAJE_TURNO_REGISTRADO);
+    }
 
-                if (urgente == true) {
-                    turno = turno + "-URGENTE";
-                }
-
-                turnos.add(turno);
-
-                System.out.println("Turno agregado");
-            }
+    public void imprimirAgenda() {
+        for (Turno turno : turnos) {
+            System.out.println(turno.codigo());
         }
     }
 
-    public void mostrar() {
-        for (int i = 0; i < turnos.size(); i++) {
-            System.out.println(turnos.get(i));
-        }
+    private void informarCobertura(String codigoObraSocial) {
+        TipoCobertura.porCodigo(codigoObraSocial)
+                .map(TipoCobertura::descripcionPaciente)
+                .ifPresent(System.out::println);
+    }
+
+    public List<Turno> getTurnosRegistrados() {
+        return List.copyOf(turnos);
     }
 }
