@@ -8,5 +8,8 @@ public class Main {
 
         agenda.registrar(solicitud);
         agenda.imprimirAgenda();
+
+        Notificacion notificacion = new EmailNotificacion();
+        notificacion.enviar("Su turno fue registrado");
     }
 }
