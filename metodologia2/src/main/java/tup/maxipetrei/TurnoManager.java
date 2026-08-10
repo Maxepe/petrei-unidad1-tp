@@ -3,25 +3,30 @@ package tup.maxipetrei;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
-public class TurnoManager {
+public class TurnoManager implements AgendaTurnos {
 
     private static final String MENSAJE_TURNO_REGISTRADO = "Turno agregado";
 
     private final List<Turno> turnos = new ArrayList<>();
 
-    public void registrar(SolicitudTurno solicitud) {
+    @Override
+    public Optional<Turno> registrar(SolicitudTurno solicitud) {
         Objects.requireNonNull(solicitud, "La solicitud de turno no puede ser nula");
 
         if (!solicitud.esValida()) {
-            return;
+            return Optional.empty();
         }
 
         informarCobertura(solicitud.codigoObraSocial());
-        turnos.add(Turno.desdeSolicitudTurno(solicitud));
+        Turno turno = Turno.desdeSolicitudTurno(solicitud);
+        turnos.add(turno);
         System.out.println(MENSAJE_TURNO_REGISTRADO);
+        return Optional.of(turno);
     }
 
+    @Override
     public void imprimirAgenda() {
         for (Turno turno : turnos) {
             System.out.println(turno.codigo());
@@ -34,6 +39,7 @@ public class TurnoManager {
                 .ifPresent(System.out::println);
     }
 
+    @Override
     public List<Turno> getTurnosRegistrados() {
         return List.copyOf(turnos);
     }
