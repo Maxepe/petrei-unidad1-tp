@@ -1,5 +1,7 @@
 package tup.maxipetrei;
 
+import java.util.List;
+
 public class Main {
     public static void main(String[] args) {
         var gestorConEmail = new GestorTurnos(new TurnoManager(), new EmailNotificacion());
@@ -13,5 +15,12 @@ public class Main {
         gestorConPush.registrarTurno(solicitud);
 
         gestorConEmail.imprimirAgenda();
+
+        var facturacion = new Facturacion();
+
+        var solicitudFacturacion = new SolicitudFacturacion(
+                List.of(15000.0, 8500.0, 22000.0), true, true, 4);
+
+        System.out.println("Total a facturar: " + facturacion.calcularTotal(solicitudFacturacion));
     }
 }

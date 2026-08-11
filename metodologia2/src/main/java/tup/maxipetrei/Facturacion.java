@@ -1,32 +1,38 @@
 package tup.maxipetrei;
 
-import java.util.List;
+import java.util.Objects;
 
 public class Facturacion {
-    public double calc(List<Double> estudios,
-                       boolean p,
-                       boolean o,
-                       int t) {
-        double r = 0;
 
-        for(Double e : estudios) {
+    private static final double COEFICIENTE_PROMOCION = 0.5;
+    private static final double COEFICIENTE_OBRA_SOCIAL = 0.9;
+    private static final double BONIFICACION_POR_VOLUMEN = 100;
 
-            if(p == true) {
-                r += e * 0.5;
-            } else {
-                r += e;
-            }
+    public double calcularTotal(SolicitudFacturacion solicitud) {
+        Objects.requireNonNull(solicitud, "La solicitud de facturacion no puede ser nula");
 
+        double total = subtotalDeEstudios(solicitud);
+        total = aplicarDescuentoDeObraSocial(total, solicitud);
+        return aplicarBonificacionPorVolumen(total, solicitud);
+    }
+
+    private double subtotalDeEstudios(SolicitudFacturacion solicitud) {
+        double subtotal = 0;
+        for (double importeEstudio : solicitud.importesDeEstudios()) {
+            subtotal += importeConPromocion(importeEstudio, solicitud.promocionVigente());
         }
+        return subtotal;
+    }
 
-        if(o == true) {
-            r = r * 0.9;
-        }
+    private double importeConPromocion(double importeEstudio, boolean promocionVigente) {
+        return promocionVigente ? importeEstudio * COEFICIENTE_PROMOCION : importeEstudio;
+    }
 
-        if(t > 3) {
-            r = r - 100;
-        }
+    private double aplicarDescuentoDeObraSocial(double total, SolicitudFacturacion solicitud) {
+        return solicitud.tieneObraSocial() ? total * COEFICIENTE_OBRA_SOCIAL : total;
+    }
 
-        return r;
+    private double aplicarBonificacionPorVolumen(double total, SolicitudFacturacion solicitud) {
+        return solicitud.correspondeBonificacionPorVolumen() ? total - BONIFICACION_POR_VOLUMEN : total;
     }
 }
